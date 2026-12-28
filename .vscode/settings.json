@@ -2,5 +2,5 @@
   "files.watcherExclude": {
     "**/target": true
   },
-  "rust-client.channel": "nightly"
+  "rust-client.channel": "stable"
 }

@@ -1,4 +1,3 @@
-#![feature(io_error_more)]
 #![cfg(unix)]
 // Copyright (c) 2017 Isobel Redelmeier
 // Copyright (c) 2021 Miguel Barreto

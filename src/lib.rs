@@ -1,5 +1,3 @@
-#![feature(io_error_more)]
-
 // Copyright (c) 2017 Isobel Redelmeier
 // Copyright (c) 2021 Miguel Barreto
 //
