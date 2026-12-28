@@ -1,9 +1,9 @@
 (function() {
-    var implementors = Object.fromEntries([["filesystem",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html\" title=\"trait core::clone::Clone\">Clone</a> for <a class=\"struct\" href=\"filesystem/struct.FakeFileSystem.html\" title=\"struct filesystem::FakeFileSystem\">FakeFileSystem</a>"],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html\" title=\"trait core::clone::Clone\">Clone</a> for <a class=\"struct\" href=\"filesystem/struct.FakeTempDir.html\" title=\"struct filesystem::FakeTempDir\">FakeTempDir</a>"],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/clone/trait.Clone.html\" title=\"trait core::clone::Clone\">Clone</a> for <a class=\"struct\" href=\"filesystem/struct.OsFileSystem.html\" title=\"struct filesystem::OsFileSystem\">OsFileSystem</a>"]]]]);
+    const implementors = Object.fromEntries([["filesystem",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html\" title=\"trait core::clone::Clone\">Clone</a> for <a class=\"struct\" href=\"filesystem/struct.FakeFileSystem.html\" title=\"struct filesystem::FakeFileSystem\">FakeFileSystem</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html\" title=\"trait core::clone::Clone\">Clone</a> for <a class=\"struct\" href=\"filesystem/struct.FakeTempDir.html\" title=\"struct filesystem::FakeTempDir\">FakeTempDir</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html\" title=\"trait core::clone::Clone\">Clone</a> for <a class=\"struct\" href=\"filesystem/struct.OsFileSystem.html\" title=\"struct filesystem::OsFileSystem\">OsFileSystem</a>",0]]]]);
     if (window.register_implementors) {
         window.register_implementors(implementors);
     } else {
         window.pending_implementors = implementors;
     }
 })()
-//{"start":57,"fragment_lengths":[835]}
+//{"start":59,"fragment_lengths":[841]}
