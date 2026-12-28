@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["FakeFileSystem","FakeTempDir","OsFileSystem","OsTempDir"],"trait":["DirEntry","FileSystem","ReadDir","TempDir","TempFileSystem","UnixFileSystem"]};
+window.SIDEBAR_ITEMS = {"struct":["FakeError","FakeFileSystem","FakeTempDir","MockFileSystem","OsFileSystem","OsTempDir"],"trait":["DirEntry","FileSystem","ReadDir","TempDir","TempFileSystem","UnixFileSystem"]};

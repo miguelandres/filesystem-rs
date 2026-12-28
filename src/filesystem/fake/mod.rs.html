@@ -171,7 +171,7 @@
 <a href=#171 id=171 data-nosnippet>171</a>                .map(|e| {
 <a href=#172 id=172 data-nosnippet>172</a>                    <span class="kw">let </span>file_name = e.file_name().unwrap_or_else(|| e.as_os_str());
 <a href=#173 id=173 data-nosnippet>173</a>
-<a href=#174 id=174 data-nosnippet>174</a>                    <span class="prelude-val">Ok</span>(DirEntry::new(path, <span class="kw-2">&amp;</span>file_name))
+<a href=#174 id=174 data-nosnippet>174</a>                    <span class="prelude-val">Ok</span>(DirEntry::new(path, file_name))
 <a href=#175 id=175 data-nosnippet>175</a>                })
 <a href=#176 id=176 data-nosnippet>176</a>                .collect();
 <a href=#177 id=177 data-nosnippet>177</a>
@@ -319,7 +319,7 @@
 <a href=#319 id=319 data-nosnippet>319</a>    }
 <a href=#320 id=320 data-nosnippet>320</a>
 <a href=#321 id=321 data-nosnippet>321</a>    <span class="kw">fn </span>get_symlink_src&lt;P: AsRef&lt;Path&gt;&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, dst: P) -&gt; <span class="prelude-ty">Result</span>&lt;PathBuf&gt; {
-<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">return </span><span class="self">self</span>.apply(dst.as_ref(), |r, p| r.read_link(p));
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="self">self</span>.apply(dst.as_ref(), |r, p| r.read_link(p))
 <a href=#323 id=323 data-nosnippet>323</a>    }
 <a href=#324 id=324 data-nosnippet>324</a>}
 <a href=#325 id=325 data-nosnippet>325</a>
@@ -331,7 +331,7 @@
 <a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">let </span>base = env::temp_dir();
 <a href=#332 id=332 data-nosnippet>332</a>        <span class="kw">let </span>dir = FakeTempDir::new(Arc::downgrade(<span class="kw-2">&amp;</span><span class="self">self</span>.registry), <span class="kw-2">&amp;</span>base, prefix.as_ref());
 <a href=#333 id=333 data-nosnippet>333</a>
-<a href=#334 id=334 data-nosnippet>334</a>        <span class="self">self</span>.create_dir_all(<span class="kw-2">&amp;</span>dir.path()).and(<span class="prelude-val">Ok</span>(dir))
+<a href=#334 id=334 data-nosnippet>334</a>        <span class="self">self</span>.create_dir_all(dir.path()).and(<span class="prelude-val">Ok</span>(dir))
 <a href=#335 id=335 data-nosnippet>335</a>    }
 <a href=#336 id=336 data-nosnippet>336</a>}
 </code></pre></div></section></main></body></html>
