@@ -2,15 +2,40 @@ name: Security Analyses
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   pull_request:
-    branches: ["main"]
+    branches: [main]
   schedule:
     - cron: "35 4 * * 4"
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  lint:
-    name: Security Analyses
+  audit:
+    name: Cargo Audit
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Generate Cargo.lock
+        run: cargo generate-lockfile
+      - name: Run cargo-audit
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  code-scanning:
+    name: Clippy SARIF & DevSkim
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -19,32 +44,29 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      # When rustup is updated, it tries to replace its binary, which on Windows is somehow locked.
-      # This can result in the CI failure, see: https://github.com/rust-lang/rustup/issues/3029
-      - name: Setup rust
-        uses: dtolnay/rust-toolchain@master
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
           components: clippy
       - uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: security-analyses--branch--${{ github.ref }}
-      - name: Install required cargo
-        run: cargo install clippy-sarif sarif-fmt
-      - name: Run rust-clippy
-        run: cargo clippy
-          --all-features
-          --message-format=json | clippy-sarif | tee rust-clippy-results.sarif | sarif-fmt
-        continue-on-error: true
-      - name: Upload analysis results to GitHub
+      - name: Install SARIF tools
+        run: cargo install --locked clippy-sarif sarif-fmt
+      - name: Run Clippy SARIF
+        run: |
+          cargo clippy --all-targets --all-features --message-format=json \
+            | clippy-sarif \
+            | tee rust-clippy-results.sarif \
+            | sarif-fmt
+      - name: Upload Clippy SARIF to GitHub
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: rust-clippy-results.sarif
+          category: clippy
           wait-for-processing: true
       - name: Run DevSkim scanner
-        uses: microsoft/DevSkim-Action@v1.0.11
-
-      - name: Upload DevSkim scan results to GitHub Security tab
+        uses: microsoft/DevSkim-Action@v1
+      - name: Upload DevSkim SARIF to GitHub
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: devskim-results.sarif
+          category: devskim

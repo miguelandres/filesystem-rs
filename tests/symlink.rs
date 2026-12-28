@@ -20,9 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-///! This file contains tests for the symlink functionality. Since it's only supported on
-///! objects that implement the `UnixFileSystem` trait, this whole file is restricted to
-///! the Unix configuration.
+//! This file contains tests for the symlink functionality. Since it's only supported on
+//! objects that implement the `UnixFileSystem` trait, this whole file is restricted to
+//! the Unix configuration.
 extern crate filesystem;
 
 #[macro_use]
@@ -228,7 +228,7 @@ fn symlink_fails_if_something_already_exists<T: UnixFileSystem + FileSystem>(
     fs.create_file(&file_path, "").unwrap();
     fs.symlink(&dir_path, &symlink_dir_path).unwrap();
     fs.symlink(&file_path, &symlink_file_path).unwrap();
-    fs.symlink(&parent.join("404"), &symlink_broken_path)
+    fs.symlink(parent.join("404"), &symlink_broken_path)
         .unwrap();
 
     let used_paths = [
@@ -240,20 +240,20 @@ fn symlink_fails_if_something_already_exists<T: UnixFileSystem + FileSystem>(
     ];
 
     for path in [&file_path, &dir_path].iter() {
-        let result = fs.get_symlink_src(&path);
+        let result = fs.get_symlink_src(path);
         assert!(
             result.is_err(),
             "Could get symlink source for something that isn't a symlink {:?}",
-            &path
+            path
         );
         assert_eq!(result.unwrap_err().kind(), ErrorKind::InvalidInput);
     }
     for path in used_paths.iter() {
-        let result = fs.symlink(&dummy_path, &path);
+        let result = fs.symlink(&dummy_path, path);
         assert!(
             result.is_err(),
             "Could create symlink {:?}, that contained another dir/file/symlink",
-            &path
+            path
         );
         assert_eq!(result.unwrap_err().kind(), ErrorKind::AlreadyExists);
     }
@@ -584,7 +584,7 @@ fn copy_file_copies_a_file_from_symlink<T: UnixFileSystem + FileSystem>(fs: &T, 
 
     let contents = "some random content";
 
-    fs.create_file(&file, &contents).unwrap();
+    fs.create_file(&file, contents).unwrap();
     fs.symlink(&file, &link).unwrap();
 
     fs.copy_file(&link, &to).unwrap();
@@ -605,7 +605,7 @@ fn copy_file_copies_a_file_from_inside_symlink<T: UnixFileSystem + FileSystem>(
     let contents = "some random content";
 
     fs.create_dir(&dir).unwrap();
-    fs.create_file(&file, &contents).unwrap();
+    fs.create_file(&file, contents).unwrap();
     fs.symlink(&dir, &link).unwrap();
 
     fs.copy_file(&from, &to).unwrap();
@@ -625,14 +625,14 @@ fn copy_file_copies_a_file_to_inside_symlink<T: UnixFileSystem + FileSystem>(
     let contents = "some random content";
 
     fs.create_dir(&dir).unwrap();
-    fs.create_file(&from, &contents).unwrap();
+    fs.create_file(&from, contents).unwrap();
     fs.symlink(&dir, &link).unwrap();
 
     fs.copy_file(&from, &to).unwrap();
 
     assert_eq!(contents, fs.read_file_to_string(&from).unwrap());
     assert_eq!(contents, fs.read_file_to_string(&to).unwrap());
-    assert_eq!(contents, fs.read_file_to_string(&dir.join("file")).unwrap());
+    assert_eq!(contents, fs.read_file_to_string(dir.join("file")).unwrap());
 }
 
 fn copy_file_fails_if_original_file_is_broken_symlink<T: UnixFileSystem + FileSystem>(
@@ -658,7 +658,7 @@ fn rename_renames_a_symlink<T: UnixFileSystem + FileSystem>(fs: &T, parent: &Pat
     fs.rename(&from, &to).unwrap();
 
     let entries: Vec<PathBuf> = fs
-        .read_dir(&parent)
+        .read_dir(parent)
         .unwrap()
         .map(|e| e.unwrap().path())
         .collect();

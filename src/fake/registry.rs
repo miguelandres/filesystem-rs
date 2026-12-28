@@ -65,7 +65,7 @@ impl Registry {
         match self.resolve_path(path, true) {
             Ok(resolved_path) => self
                 .get(&resolved_path)
-                .map(|node| node.is_dir(&self))
+                .map(|node| node.is_dir(self))
                 .unwrap_or(false),
             Err(_) => false,
         }
@@ -75,7 +75,7 @@ impl Registry {
         match self.resolve_path(path, true) {
             Ok(resolved_path) => self
                 .get(&resolved_path)
-                .map(|node| node.is_file(&self))
+                .map(|node| node.is_file(self))
                 .unwrap_or(false),
             Err(_) => false,
         }
@@ -236,7 +236,7 @@ impl Registry {
         match self.files.get(path) {
             Some(Node::File(_)) | Some(Node::Dir(_)) => return Ok(path.to_path_buf()),
             Some(Node::Symlink(_)) if follow_last_component => {
-                return Ok(self.recurse_symlink(path).map(|(_, p)| p)?)
+                return self.recurse_symlink(path).map(|(_, p)| p)
             }
             Some(Node::Symlink(_)) => return Ok(path.to_path_buf()),
             None => (),
@@ -297,7 +297,7 @@ impl Registry {
         }
         match current {
             None => Err(create_error(ErrorKind::NotFound)),
-            Some(node) => Ok((&node, path.to_path_buf())),
+            Some(node) => Ok((node, path.to_path_buf())),
         }
     }
 
@@ -328,7 +328,7 @@ impl Registry {
                 self.move_dir(&from, &to)
             }
             (Ok(&Node::File(_)), Ok(&Node::Symlink(_)))
-                if self.recurse_symlink(&to)?.0.is_file(&self) =>
+                if self.recurse_symlink(&to)?.0.is_file(self) =>
             {
                 self.remove(&to)?;
                 self.rename_path(&from, to)
@@ -344,7 +344,7 @@ impl Registry {
                 self.rename_path(&from, to)
             }
             (Ok(&Node::Symlink(_)), Ok(&Node::File(_)))
-                if self.recurse_symlink(&from)?.0.is_file(&self) =>
+                if self.recurse_symlink(&from)?.0.is_file(self) =>
             {
                 self.remove(&to)?;
                 self.rename_path(&from, to)
@@ -473,7 +473,7 @@ impl Registry {
             Node::Dir(ref dir) => Ok(dir),
             Node::File(_) => Err(create_error(ErrorKind::NotADirectory)),
             Node::Symlink(_) => match self.recurse_symlink(path) {
-                Ok((Node::Dir(dir), _)) => Ok(&dir),
+                Ok((Node::Dir(dir), _)) => Ok(dir),
                 Ok((Node::File(_), _)) | Ok((Node::Symlink(_), _)) => {
                     Err(create_error(ErrorKind::NotADirectory))
                 }
@@ -508,7 +508,7 @@ impl Registry {
             Node::File(ref file) => Ok(file),
             Node::Dir(_) => Err(create_error(ErrorKind::IsADirectory)),
             Node::Symlink(_) => match self.recurse_symlink(path) {
-                Ok((Node::File(file), _)) => Ok(&file),
+                Ok((Node::File(file), _)) => Ok(file),
                 Ok((Node::Dir(_), _)) | Ok((Node::Symlink(_), _)) => {
                     Err(create_error(ErrorKind::IsADirectory))
                 }
@@ -541,10 +541,10 @@ impl Registry {
 
     fn insert(&mut self, path: PathBuf, file: Node) -> Result<()> {
         let path = self.resolve_path(&path, false)?;
-        if self.files.get(&path).is_some() {
+        if self.files.contains_key(&path) {
             return Err(create_error(ErrorKind::AlreadyExists));
         }
-        let parent: &Path = &path
+        let parent: &Path = path
             .parent()
             .ok_or_else(|| create_error(ErrorKind::NotADirectory))?;
         match self.files.get(parent) {
@@ -565,8 +565,8 @@ impl Registry {
 
     fn descendants(&self, path: &Path) -> Vec<(PathBuf, u32)> {
         let mut pathbuf = path.to_path_buf();
-        if let Ok(Node::Symlink(_)) = self.get(&path) {
-            if let Ok((_, new_path)) = self.recurse_symlink(&path) {
+        if let Ok(Node::Symlink(_)) = self.get(path) {
+            if let Ok((_, new_path)) = self.recurse_symlink(path) {
                 pathbuf = new_path;
             }
         }

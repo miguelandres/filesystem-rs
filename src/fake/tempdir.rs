@@ -20,17 +20,14 @@
 // SOFTWARE.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, Weak};
 
-use rand;
-use rand::RngExt;
-
-use rand::distr::Alphanumeric;
 use TempDir;
 
 use super::Registry;
 
-const SUFFIX_LENGTH: usize = 10;
+static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Clone)]
 pub struct FakeTempDir {
@@ -40,11 +37,8 @@ pub struct FakeTempDir {
 
 impl FakeTempDir {
     pub fn new(registry: Weak<Mutex<Registry>>, base: &Path, prefix: &str) -> Self {
-        let mut rng = rand::rng();
-        let suffix: String = (1..SUFFIX_LENGTH)
-            .map(|_| rng.sample(Alphanumeric) as char)
-            .collect();
-        let name = format!("{}_{}", prefix, suffix);
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        let name = format!("{}_{}", prefix, id);
         let path = base.join(prefix).join(name);
 
         FakeTempDir { registry, path }

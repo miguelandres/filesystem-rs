@@ -607,7 +607,7 @@ fn read_file_to_string_fails_if_file_does_not_exist<T: FileSystem>(fs: &T, paren
 fn read_file_to_string_fails_if_contents_are_not_utf8<T: FileSystem>(fs: &T, parent: &Path) {
     let path = parent.join("test.txt");
 
-    fs.write_file(&path, &[0, 159, 146, 150]).unwrap();
+    fs.write_file(&path, [0, 159, 146, 150]).unwrap();
 
     let result = fs.read_file_to_string(&path);
 
@@ -625,7 +625,7 @@ fn read_file_into_writes_bytes_to_buffer<T: FileSystem>(fs: &T, parent: &Path) {
     let result = fs.read_file_into(&path, &mut buf);
 
     assert!(result.is_ok());
-    assert_eq!(result.unwrap(), text.as_bytes().len());
+    assert_eq!(result.unwrap(), text.len());
     assert_eq!(buf, br"test text");
 }
 
@@ -969,12 +969,12 @@ fn set_readonly_toggles_write_permission_of_dir<T: FileSystem>(fs: &T, parent: &
     let result = fs.set_readonly(&path, true);
 
     assert!(result.is_ok());
-    assert!(fs.write_file(&path.join("file"), "").is_err());
+    assert!(fs.write_file(path.join("file"), "").is_err());
 
     let result = fs.set_readonly(&path, false);
 
     assert!(result.is_ok());
-    assert!(fs.write_file(&path.join("file"), "").is_ok());
+    assert!(fs.write_file(path.join("file"), "").is_ok());
 }
 
 fn set_readonly_fails_if_node_does_not_exist<T: FileSystem>(fs: &T, parent: &Path) {

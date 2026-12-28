@@ -171,7 +171,7 @@ impl FileSystem for FakeFileSystem {
                 .map(|e| {
                     let file_name = e.file_name().unwrap_or_else(|| e.as_os_str());
 
-                    Ok(DirEntry::new(path, &file_name))
+                    Ok(DirEntry::new(path, file_name))
                 })
                 .collect();
 
@@ -319,7 +319,7 @@ impl UnixFileSystem for FakeFileSystem {
     }
 
     fn get_symlink_src<P: AsRef<Path>>(&self, dst: P) -> Result<PathBuf> {
-        return self.apply(dst.as_ref(), |r, p| r.read_link(p));
+        self.apply(dst.as_ref(), |r, p| r.read_link(p))
     }
 }
 
@@ -331,6 +331,6 @@ impl TempFileSystem for FakeFileSystem {
         let base = env::temp_dir();
         let dir = FakeTempDir::new(Arc::downgrade(&self.registry), &base, prefix.as_ref());
 
-        self.create_dir_all(&dir.path()).and(Ok(dir))
+        self.create_dir_all(dir.path()).and(Ok(dir))
     }
 }

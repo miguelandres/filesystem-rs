@@ -19,7 +19,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use std::error::Error as StdError;
 use std::ffi::OsString;
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
@@ -89,7 +88,7 @@ impl From<Error> for FakeError {
     fn from(err: Error) -> Self {
         FakeError {
             kind: err.kind(),
-            description: err.description().to_string(),
+            description: err.to_string(),
         }
     }
 }
@@ -116,19 +115,19 @@ pub struct MockFileSystem {
 
     pub write_file: Mock<(PathBuf, Vec<u8>), Result<(), FakeError>>,
     pub overwrite_file: Mock<(PathBuf, Vec<u8>), Result<(), FakeError>>,
-    pub read_file: Mock<(PathBuf), Result<Vec<u8>, FakeError>>,
-    pub read_file_to_string: Mock<(PathBuf), Result<String, FakeError>>,
+    pub read_file: Mock<PathBuf, Result<Vec<u8>, FakeError>>,
+    pub read_file_to_string: Mock<PathBuf, Result<String, FakeError>>,
     pub read_file_into: Mock<(PathBuf, Vec<u8>), Result<usize, FakeError>>,
     pub create_file: Mock<(PathBuf, Vec<u8>), Result<(), FakeError>>,
-    pub remove_file: Mock<(PathBuf), Result<(), FakeError>>,
+    pub remove_file: Mock<PathBuf, Result<(), FakeError>>,
     pub copy_file: Mock<(PathBuf, PathBuf), Result<(), FakeError>>,
 
     pub rename: Mock<(PathBuf, PathBuf), Result<(), FakeError>>,
 
-    pub readonly: Mock<(PathBuf), Result<bool, FakeError>>,
+    pub readonly: Mock<PathBuf, Result<bool, FakeError>>,
     pub set_readonly: Mock<(PathBuf, bool), Result<(), FakeError>>,
 
-    pub len: Mock<(PathBuf), u64>,
+    pub len: Mock<PathBuf, u64>,
 }
 
 impl MockFileSystem {

@@ -19,12 +19,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#[cfg(any(feature = "mock", test))]
+#[cfg(feature = "mock")]
 extern crate pseudo;
 #[cfg(feature = "temp")]
-extern crate rand;
-#[cfg(feature = "temp")]
-extern crate tempdir;
+extern crate tempfile;
 
 use std::ffi::OsString;
 use std::io::Result;
@@ -32,7 +30,7 @@ use std::path::{Path, PathBuf};
 
 #[cfg(feature = "fake")]
 pub use fake::{FakeFileSystem, FakeTempDir};
-#[cfg(any(feature = "mock", test))]
+#[cfg(feature = "mock")]
 pub use mock::{FakeError, MockFileSystem};
 pub use os::OsFileSystem;
 #[cfg(feature = "temp")]
@@ -40,7 +38,7 @@ pub use os::OsTempDir;
 
 #[cfg(feature = "fake")]
 mod fake;
-#[cfg(any(feature = "mock", test))]
+#[cfg(feature = "mock")]
 mod mock;
 mod os;
 

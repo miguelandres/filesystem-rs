@@ -1,4 +1,4 @@
-name: Rust Unit Tests
+name: Rust CI
 
 on:
   push:
@@ -6,77 +6,95 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
   build-and-test:
-    name: ${{ matrix.make.name }} (${{ matrix.target.name }})
-    runs-on: ${{ matrix.target.gh_env }}
+    name: Build & Test (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        rust: [stable]
-        target:
-          - name: x86_64-unknown-linux-gnu
-            gh_env: ubuntu-latest
-          - name: aarch64-unknown-linux-gnu
-            gh_env: ubuntu-latest
-            linker: gcc-aarch64-linux-gnu
-          - name: armv7-unknown-linux-gnueabihf
-            gh_env: ubuntu-latest
-            linker: gcc-arm-linux-gnueabihf
-          - name: aarch64-apple-darwin
-            gh_env: macos-latest
-          - name: x86_64-apple-darwin
-            gh_env: macos-latest
         include:
-          - target:
-              name: x86_64-unknown-linux-gnu
-            cross: false
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
             run_tests: true
-          - target:
-              name: aarch64-unknown-linux-gnu
-            linker: gcc-aarch64-linux-gnu
-            cross: true
-            run_tests: false
-          - target:
-              name: armv7-unknown-linux-gnueabihf
-            linker: gcc-arm-linux-gnueabihf
-            cross: true
-            run_tests: false
-          - target:
-              name: aarch64-apple-darwin
-            cross: false
-            run_tests: false
-          - target:
-              name: x86_64-apple-darwin
-            cross: false
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
             run_tests: true
+          - target: armv7-unknown-linux-gnueabihf
+            os: ubuntu-latest
+            linker_pkg: gcc-arm-linux-gnueabihf
+            linker_env: CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER
+            linker_bin: arm-linux-gnueabihf-gcc
+            run_tests: false
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            run_tests: true
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            run_tests: false
+          # FakeFileSystem assumes Unix `/` root paths; verify Windows compilation only.
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            run_tests: false
     env:
       RUST_BACKTRACE: full
-      RUSTV: ${{ matrix.rust }}
 
     steps:
       - uses: actions/checkout@v4
-      # When rustup is updated, it tries to replace its binary, which on Windows is somehow locked.
-      # This can result in the CI failure, see: https://github.com/rust-lang/rustup/issues/3029
-      - name: Setup rust
-        uses: dtolnay/rust-toolchain@master
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: ${{ matrix.rust}}
-          target: ${{ matrix.target.name }}
-      - name: Install Linker
-        if: matrix.cross
+          targets: ${{ matrix.target }}
+      - name: Install cross-linker
+        if: matrix.linker_pkg != ''
         run: |
-          sudo apt update
-          sudo apt install ${{ matrix.linker }}
+          sudo apt-get update
+          sudo apt-get install -y ${{ matrix.linker_pkg }}
+          echo "${{ matrix.linker_env }}=${{ matrix.linker_bin }}" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: ${{ matrix.target.name }}--branch--${{ github.ref }}
+          key: ${{ matrix.target }}
       - name: Build
-        run: cargo build --target ${{ matrix.target.name }}
+        run: cargo build --target ${{ matrix.target }} --all-features
+      - name: Check all targets
+        run: cargo check --target ${{ matrix.target }} --all-targets --all-features
+      - name: Check without default features
+        run: cargo check --target ${{ matrix.target }} --no-default-features
       - name: Run tests
-        # cannot run arm or aarch64 at all on github actions :(
         if: matrix.run_tests
-        run: cargo test --target ${{ matrix.target.name }}
+        run: cargo test --target ${{ matrix.target }} --all-features

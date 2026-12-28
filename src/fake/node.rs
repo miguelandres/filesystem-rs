@@ -72,7 +72,7 @@ pub enum Node {
 
 impl Node {
     pub fn is_file(&self, registry: &Registry) -> bool {
-        match &*self {
+        match self {
             Self::File(_) => true,
             Self::Symlink(symlink) => registry.is_file(&symlink.source),
             _ => false,
@@ -80,7 +80,7 @@ impl Node {
     }
 
     pub fn is_dir(&self, registry: &Registry) -> bool {
-        match &*self {
+        match self {
             Self::Dir(_) => true,
             Self::Symlink(symlink) => registry.is_dir(&symlink.source),
             _ => false,

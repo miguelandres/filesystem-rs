@@ -25,15 +25,37 @@ repos:
           perl -pi* -e 's/\xe2\x80\x93/-/g && ($t = 1) && print STDERR $_; END{{exit
           $t}}'
         files: ""
-      # - id: enforce-semver
-      #   name: Enforce semantic version for rust releases.
-      #   language: script
-      #   entry: scripts/check_public_api.sh
-      #   types: [rust]
-      #   pass_filenames: false
+      - id: cargo-check-no-default-features
+        name: Cargo check (--no-default-features)
+        language: system
+        entry: cargo check --no-default-features
+        types: [rust]
+        pass_filenames: false
+      - id: cargo-test
+        name: Cargo test (--all-features)
+        language: system
+        entry: cargo test --all-features
+        types: [rust]
+        pass_filenames: false
+        stages: [pre-push]
+      - id: cargo-doc
+        name: Cargo doc (-D warnings)
+        language: system
+        entry: env RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
+        types: [rust]
+        pass_filenames: false
+        stages: [pre-push]
+      - id: cargo-audit
+        name: Cargo audit
+        language: system
+        entry: >-
+          bash -c 'if command -v cargo-audit >/dev/null 2>&1; then cargo audit; else echo "cargo-audit not installed (run cargo install cargo-audit)"; exit 1; fi'
+        files: (^Cargo\.lock$|^Cargo\.toml$)
+        pass_filenames: false
+        stages: [pre-push]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.0.1
+    rev: v5.0.0
     hooks:
       - id: check-added-large-files
       - id: check-case-conflict
@@ -48,18 +70,22 @@ repos:
       - id: fix-byte-order-marker
       - id: sort-simple-yaml
       - id: trailing-whitespace
-      - id: trailing-whitespace
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.31.1
+    hooks:
+      - id: check-github-workflows
+      - id: check-dependabot
   - repo: https://github.com/jumanjihouse/pre-commit-hooks
     rev: 3.0.0
     hooks:
       - id: forbid-binary
       - id: git-dirty
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.39.0
+    rev: v0.43.0
     hooks:
       - id: markdownlint
   - repo: https://github.com/Lucas-C/pre-commit-hooks
-    rev: v1.5.4
+    rev: v1.5.5
     hooks:
       - id: forbid-tabs
       - id: remove-tabs
@@ -73,11 +99,8 @@ repos:
     rev: v1.0
     hooks:
       - id: fmt
+        args: ["--all", "--"]
       - id: cargo-check
-        args: ["--target=x86_64-apple-darwin", "--all-targets"]
-      - id: cargo-check
-        args: ["--all-targets"]
+        args: ["--all-targets", "--all-features"]
       - id: clippy
-        args: ["--target=x86_64-apple-darwin", "--all-targets"]
-      - id: clippy
-        args: ["--all-targets"]
+        args: ["--all-targets", "--all-features", "--", "-D", "warnings"]
