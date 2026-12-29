@@ -27,11 +27,11 @@
 <a href=#27 id=27 data-nosnippet>27</a><span class="kw">use </span>std::sync::{Arc, Mutex, MutexGuard};
 <a href=#28 id=28 data-nosnippet>28</a><span class="kw">use </span>std::vec::IntoIter;
 <a href=#29 id=29 data-nosnippet>29</a>
-<a href=#30 id=30 data-nosnippet>30</a><span class="kw">use </span>FileSystem;
+<a href=#30 id=30 data-nosnippet>30</a><span class="kw">use </span><span class="kw">crate</span>::FileSystem;
 <a href=#31 id=31 data-nosnippet>31</a><span class="attr">#[cfg(unix)]
-<a href=#32 id=32 data-nosnippet>32</a></span><span class="kw">use </span>UnixFileSystem;
+<a href=#32 id=32 data-nosnippet>32</a></span><span class="kw">use </span><span class="kw">crate</span>::UnixFileSystem;
 <a href=#33 id=33 data-nosnippet>33</a><span class="attr">#[cfg(feature = <span class="string">"temp"</span>)]
-<a href=#34 id=34 data-nosnippet>34</a></span><span class="kw">use </span>{TempDir, TempFileSystem};
+<a href=#34 id=34 data-nosnippet>34</a></span><span class="kw">use crate</span>::{TempDir, TempFileSystem};
 <a href=#35 id=35 data-nosnippet>35</a>
 <a href=#36 id=36 data-nosnippet>36</a><span class="attr">#[cfg(feature = <span class="string">"temp"</span>)]
 <a href=#37 id=37 data-nosnippet>37</a></span><span class="kw">pub use </span><span class="self">self</span>::tempdir::FakeTempDir;
@@ -59,7 +59,7 @@
 <a href=#59 id=59 data-nosnippet>59</a>
 <a href=#60 id=60 data-nosnippet>60</a>    <span class="kw">fn </span>apply&lt;F, T&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, path: <span class="kw-2">&amp;</span>Path, f: F) -&gt; T
 <a href=#61 id=61 data-nosnippet>61</a>    <span class="kw">where
-<a href=#62 id=62 data-nosnippet>62</a>        </span>F: FnOnce(<span class="kw-2">&amp;</span>MutexGuard&lt;Registry&gt;, <span class="kw-2">&amp;</span>Path) -&gt; T,
+<a href=#62 id=62 data-nosnippet>62</a>        </span>F: FnOnce(<span class="kw-2">&amp;</span>MutexGuard&lt;<span class="lifetime">'_</span>, Registry&gt;, <span class="kw-2">&amp;</span>Path) -&gt; T,
 <a href=#63 id=63 data-nosnippet>63</a>    {
 <a href=#64 id=64 data-nosnippet>64</a>        <span class="kw">let </span>registry = <span class="self">self</span>.registry.lock().unwrap();
 <a href=#65 id=65 data-nosnippet>65</a>        <span class="kw">let </span>storage;
@@ -78,7 +78,7 @@
 <a href=#78 id=78 data-nosnippet>78</a>
 <a href=#79 id=79 data-nosnippet>79</a>    <span class="kw">fn </span>apply_mut&lt;F, T&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, path: <span class="kw-2">&amp;</span>Path, <span class="kw-2">mut </span>f: F) -&gt; T
 <a href=#80 id=80 data-nosnippet>80</a>    <span class="kw">where
-<a href=#81 id=81 data-nosnippet>81</a>        </span>F: FnMut(<span class="kw-2">&amp;mut </span>MutexGuard&lt;Registry&gt;, <span class="kw-2">&amp;</span>Path) -&gt; T,
+<a href=#81 id=81 data-nosnippet>81</a>        </span>F: FnMut(<span class="kw-2">&amp;mut </span>MutexGuard&lt;<span class="lifetime">'_</span>, Registry&gt;, <span class="kw-2">&amp;</span>Path) -&gt; T,
 <a href=#82 id=82 data-nosnippet>82</a>    {
 <a href=#83 id=83 data-nosnippet>83</a>        <span class="kw">let </span><span class="kw-2">mut </span>registry = <span class="self">self</span>.registry.lock().unwrap();
 <a href=#84 id=84 data-nosnippet>84</a>        <span class="kw">let </span>storage;
@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a>
 <a href=#98 id=98 data-nosnippet>98</a>    <span class="kw">fn </span>apply_mut_from_to&lt;F, T&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, from: <span class="kw-2">&amp;</span>Path, to: <span class="kw-2">&amp;</span>Path, <span class="kw-2">mut </span>f: F) -&gt; T
 <a href=#99 id=99 data-nosnippet>99</a>    <span class="kw">where
-<a href=#100 id=100 data-nosnippet>100</a>        </span>F: FnMut(<span class="kw-2">&amp;mut </span>MutexGuard&lt;Registry&gt;, <span class="kw-2">&amp;</span>Path, <span class="kw-2">&amp;</span>Path) -&gt; T,
+<a href=#100 id=100 data-nosnippet>100</a>        </span>F: FnMut(<span class="kw-2">&amp;mut </span>MutexGuard&lt;<span class="lifetime">'_</span>, Registry&gt;, <span class="kw-2">&amp;</span>Path, <span class="kw-2">&amp;</span>Path) -&gt; T,
 <a href=#101 id=101 data-nosnippet>101</a>    {
 <a href=#102 id=102 data-nosnippet>102</a>        <span class="kw">let </span><span class="kw-2">mut </span>registry = <span class="self">self</span>.registry.lock().unwrap();
 <a href=#103 id=103 data-nosnippet>103</a>        <span class="kw">let </span>from_storage;
