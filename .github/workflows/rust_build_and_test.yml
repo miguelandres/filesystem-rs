@@ -43,7 +43,7 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings
 
   build-and-test:
-    name: Build & Test (${{ matrix.target }})
+    name: Build & Test (${{ matrix.extra_target != '' && format('{0} + {1}', matrix.target, matrix.extra_target) || matrix.target }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -62,11 +62,9 @@ jobs:
             linker_bin: arm-linux-gnueabihf-gcc
             run_tests: false
           - target: aarch64-apple-darwin
+            extra_target: x86_64-apple-darwin
             os: macos-latest
             run_tests: true
-          - target: x86_64-apple-darwin
-            os: macos-latest
-            run_tests: false
           # FakeFileSystem assumes Unix `/` root paths; verify Windows compilation only.
           - target: x86_64-pc-windows-msvc
             os: windows-latest
@@ -79,7 +77,7 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.extra_target != '' && format('{0},{1}', matrix.target, matrix.extra_target) || matrix.target }}
       - name: Install cross-linker
         if: matrix.linker_pkg != ''
         run: |
@@ -98,3 +96,9 @@ jobs:
       - name: Run tests
         if: matrix.run_tests
         run: cargo test --target ${{ matrix.target }} --all-features
+      - name: Build & check extra target (${{ matrix.extra_target }})
+        if: matrix.extra_target != ''
+        run: |
+          cargo build --target ${{ matrix.extra_target }} --all-features
+          cargo check --target ${{ matrix.extra_target }} --all-targets --all-features
+          cargo check --target ${{ matrix.extra_target }} --no-default-features
