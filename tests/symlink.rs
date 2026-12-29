@@ -23,7 +23,6 @@
 //! This file contains tests for the symlink functionality. Since it's only supported on
 //! objects that implement the `UnixFileSystem` trait, this whole file is restricted to
 //! the Unix configuration.
-extern crate filesystem;
 
 #[macro_use]
 mod utils;

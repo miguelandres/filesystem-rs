@@ -27,11 +27,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::vec::IntoIter;
 
-use FileSystem;
+use crate::FileSystem;
 #[cfg(unix)]
-use UnixFileSystem;
+use crate::UnixFileSystem;
 #[cfg(feature = "temp")]
-use {TempDir, TempFileSystem};
+use crate::{TempDir, TempFileSystem};
 
 #[cfg(feature = "temp")]
 pub use self::tempdir::FakeTempDir;
@@ -59,7 +59,7 @@ impl FakeFileSystem {
 
     fn apply<F, T>(&self, path: &Path, f: F) -> T
     where
-        F: FnOnce(&MutexGuard<Registry>, &Path) -> T,
+        F: FnOnce(&MutexGuard<'_, Registry>, &Path) -> T,
     {
         let registry = self.registry.lock().unwrap();
         let storage;
@@ -78,7 +78,7 @@ impl FakeFileSystem {
 
     fn apply_mut<F, T>(&self, path: &Path, mut f: F) -> T
     where
-        F: FnMut(&mut MutexGuard<Registry>, &Path) -> T,
+        F: FnMut(&mut MutexGuard<'_, Registry>, &Path) -> T,
     {
         let mut registry = self.registry.lock().unwrap();
         let storage;
@@ -97,7 +97,7 @@ impl FakeFileSystem {
 
     fn apply_mut_from_to<F, T>(&self, from: &Path, to: &Path, mut f: F) -> T
     where
-        F: FnMut(&mut MutexGuard<Registry>, &Path, &Path) -> T,
+        F: FnMut(&mut MutexGuard<'_, Registry>, &Path, &Path) -> T,
     {
         let mut registry = self.registry.lock().unwrap();
         let from_storage;

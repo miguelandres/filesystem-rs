@@ -236,7 +236,7 @@ impl Registry {
         match self.files.get(path) {
             Some(Node::File(_)) | Some(Node::Dir(_)) => return Ok(path.to_path_buf()),
             Some(Node::Symlink(_)) if follow_last_component => {
-                return self.recurse_symlink(path).map(|(_, p)| p)
+                return self.recurse_symlink(path).map(|(_, p)| p);
             }
             Some(Node::Symlink(_)) => return Ok(path.to_path_buf()),
             None => (),
@@ -255,7 +255,7 @@ impl Registry {
                 }
                 Component::Normal(comp) => pathbuf.push(Component::Normal(comp)),
                 Component::CurDir | Component::ParentDir => {
-                    return Err(create_error(ErrorKind::InvalidInput))
+                    return Err(create_error(ErrorKind::InvalidInput));
                 }
             }
 
@@ -288,7 +288,7 @@ impl Registry {
                 return Err(create_error(ErrorKind::Other));
             }
             traversed_items.insert(path.to_path_buf());
-            path = if let Node::Symlink(ref link) = current.unwrap() {
+            path = if let Node::Symlink(link) = current.unwrap() {
                 &link.source
             } else {
                 path
@@ -403,9 +403,9 @@ impl Registry {
 
     pub fn readonly(&self, path: &Path) -> Result<bool> {
         self.get(path).map(|node| match node {
-            Node::File(ref file) => file.mode & 0o222 == 0,
-            Node::Dir(ref dir) => dir.mode & 0o222 == 0,
-            Node::Symlink(ref symlink) => symlink.mode & 0o222 == 0,
+            Node::File(file) => file.mode & 0o222 == 0,
+            Node::Dir(dir) => dir.mode & 0o222 == 0,
+            Node::Symlink(symlink) => symlink.mode & 0o222 == 0,
         })
     }
 
@@ -418,13 +418,13 @@ impl Registry {
             }
         }
         self.get_mut(path).map(|node| match node {
-            Node::File(ref mut file) => {
+            Node::File(file) => {
                 set_readonly_mode(&mut file.mode, readonly);
             }
-            Node::Dir(ref mut dir) => {
+            Node::Dir(dir) => {
                 set_readonly_mode(&mut dir.mode, readonly);
             }
-            Node::Symlink(ref mut link) => {
+            Node::Symlink(link) => {
                 set_readonly_mode(&mut link.mode, readonly);
             }
         })
@@ -432,24 +432,24 @@ impl Registry {
 
     pub fn mode(&self, path: &Path) -> Result<u32> {
         self.get(path).map(|node| match node {
-            Node::File(ref file) => file.mode,
-            Node::Dir(ref dir) => dir.mode,
-            Node::Symlink(ref link) => link.mode,
+            Node::File(file) => file.mode,
+            Node::Dir(dir) => dir.mode,
+            Node::Symlink(link) => link.mode,
         })
     }
 
     pub fn set_mode(&mut self, path: &Path, mode: u32) -> Result<()> {
         self.get_mut(path).map(|node| match node {
-            Node::File(ref mut file) => file.mode = mode,
-            Node::Dir(ref mut dir) => dir.mode = mode,
-            Node::Symlink(ref mut link) => link.mode = mode,
+            Node::File(file) => file.mode = mode,
+            Node::Dir(dir) => dir.mode = mode,
+            Node::Symlink(link) => link.mode = mode,
         })
     }
 
     pub fn len(&self, path: &Path) -> u64 {
         self.get(path)
             .map(|node| match node {
-                Node::File(ref file) => file.contents.len() as u64,
+                Node::File(file) => file.contents.len() as u64,
                 Node::Dir(_) => 4096,
                 Node::Symlink(_) => 34, // This is what it actually is on macOS
             })
@@ -470,7 +470,7 @@ impl Registry {
 
     fn get_dir(&self, path: &Path) -> Result<&Dir> {
         self.get(path).and_then(|node| match node {
-            Node::Dir(ref dir) => Ok(dir),
+            Node::Dir(dir) => Ok(dir),
             Node::File(_) => Err(create_error(ErrorKind::NotADirectory)),
             Node::Symlink(_) => match self.recurse_symlink(path) {
                 Ok((Node::Dir(dir), _)) => Ok(dir),
@@ -491,7 +491,7 @@ impl Registry {
             Node::Symlink(_) => match self.recurse_symlink(&path) {
                 Ok((Node::Dir(_), new_path)) => path = new_path,
                 Ok((Node::File(_), _)) | Ok((Node::Symlink(_), _)) => {
-                    return Err(create_error(ErrorKind::NotADirectory))
+                    return Err(create_error(ErrorKind::NotADirectory));
                 }
                 Err(e) => return Err(e),
             },
@@ -505,7 +505,7 @@ impl Registry {
 
     fn get_file(&self, path: &Path) -> Result<&File> {
         self.get(path).and_then(|node| match node {
-            Node::File(ref file) => Ok(file),
+            Node::File(file) => Ok(file),
             Node::Dir(_) => Err(create_error(ErrorKind::IsADirectory)),
             Node::Symlink(_) => match self.recurse_symlink(path) {
                 Ok((Node::File(file), _)) => Ok(file),
@@ -526,7 +526,7 @@ impl Registry {
             Node::Symlink(_) => match self.recurse_symlink(&path) {
                 Ok((Node::File(_), new_path)) => path = new_path,
                 Ok((Node::Dir(_), _)) | Ok((Node::Symlink(_), _)) => {
-                    return Err(create_error(ErrorKind::IsADirectory))
+                    return Err(create_error(ErrorKind::IsADirectory));
                 }
                 Err(e) => return Err(e),
             },
@@ -565,10 +565,10 @@ impl Registry {
 
     fn descendants(&self, path: &Path) -> Vec<(PathBuf, u32)> {
         let mut pathbuf = path.to_path_buf();
-        if let Ok(Node::Symlink(_)) = self.get(path) {
-            if let Ok((_, new_path)) = self.recurse_symlink(path) {
-                pathbuf = new_path;
-            }
+        if let Ok(Node::Symlink(_)) = self.get(path)
+            && let Ok((_, new_path)) = self.recurse_symlink(path)
+        {
+            pathbuf = new_path;
         }
         let path = &pathbuf;
         let mut descendants: Vec<(PathBuf, u32)> = self
@@ -579,9 +579,9 @@ impl Registry {
                 (
                     p.to_path_buf(),
                     match n {
-                        Node::File(ref file) => file.mode,
-                        Node::Dir(ref dir) => dir.mode,
-                        Node::Symlink(ref link) => link.mode,
+                        Node::File(file) => file.mode,
+                        Node::Dir(dir) => dir.mode,
+                        Node::Symlink(link) => link.mode,
                     },
                 )
             })

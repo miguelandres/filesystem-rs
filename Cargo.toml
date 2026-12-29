@@ -1,6 +1,7 @@
 [package]
 name = "filesystem"
 version = "0.4.4"
+edition = "2024"
 description = "Real, fake, and mock implementations of file system operations"
 authors = ["Isobel Redelmeier <iredelmeier@gmail.com>"]
 license = "MIT"

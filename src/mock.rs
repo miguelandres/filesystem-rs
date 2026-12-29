@@ -26,7 +26,7 @@ use std::vec::IntoIter;
 
 use pseudo::Mock;
 
-use FileSystem;
+use crate::FileSystem;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FakeError {

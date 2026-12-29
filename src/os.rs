@@ -27,14 +27,11 @@ use std::io::{Read, Result, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-#[cfg(feature = "temp")]
-use tempfile;
-
 #[cfg(unix)]
-use UnixFileSystem;
-use {DirEntry, FileSystem, ReadDir};
+use crate::UnixFileSystem;
+use crate::{DirEntry, FileSystem, ReadDir};
 #[cfg(feature = "temp")]
-use {TempDir, TempFileSystem};
+use crate::{TempDir, TempFileSystem};
 
 /// Tracks a temporary directory that will be deleted once the struct goes out of scope.
 ///
